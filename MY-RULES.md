@@ -10,6 +10,8 @@
 - [代理规则 SRS（二进制）](my-rules/myself-proxy.srs)
 - [富途规则 JSON](my-rules/futu.json)
 - [富途规则 SRS（二进制）](my-rules/futu.srs)
+- [google-fish JSON](my-rules/google-fish.json)
+- [google-fish SRS（二进制）](my-rules/google-fish.srs)
 
 ## 维护说明
 
