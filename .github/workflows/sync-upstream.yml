@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        branch: [master, sing, meta, release]
+        branch: [master, meta, release]
     steps:
       - name: Checkout fork
         uses: actions/checkout@v4
