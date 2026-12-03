@@ -1,6 +1,6 @@
 # 我的自定义规则
 
-这里是本仓库自定义规则的固定入口。日常查看和管理请从默认分支 `master` 打开本文件，不需要手动切换到 `sing` 分支。
+这里是本仓库自定义规则的固定入口。日常查看和管理请从默认分支 `master` 打开本文件。
 
 ## 规则文件
 
@@ -13,7 +13,7 @@
 
 ## 维护说明
 
-`my-rules/` 是自定义规则的日常查看和维护入口。为兼容现有 sing-box 规则集路径，`sing` 分支中的 `geo/geosite/myself-direct.*` 和 `geo/geosite/myself-proxy.*` 继续保留。修改这两组规则时，应同步更新这两个位置，确保 JSON 与 SRS 一致。
+`my-rules/` 是自定义规则的唯一维护入口。`sing` 分支已停止维护，请将旧订阅地址迁移至 `master/my-rules/` 下的对应文件。修改 JSON 后，使用 `sing-box rule-set compile` 重新生成对应 SRS，确保两种格式一致。
 
 富途规则合并了上游的 Futu 域名集和 Karing「富途」分组中新增的 `futu.com` 与 IP 网段。[上游规则快照](https://github.com/MetaCubeX/meta-rules-dat/blob/12f5451acf88c4b7e49ec0cca0b20f9cde36bfa7/geo/geosite/futu.json)
 
