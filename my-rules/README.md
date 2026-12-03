@@ -8,4 +8,4 @@
 | 代理 | [myself-proxy.json](myself-proxy.json) | [myself-proxy.srs](myself-proxy.srs) |
 | 富途 | [futu.json](futu.json) | [futu.srs](futu.srs) |
 
-`myself-direct` 和 `myself-proxy` 在 `sing` 分支的 `geo/geosite/` 目录仍保留运行时兼容副本。修改这两组规则时需要同步维护两处文件。
+本目录是自定义规则的唯一维护入口。`sing` 分支已停止维护，请使用本目录中的 JSON 或 SRS 订阅地址。修改 JSON 后需重新编译对应 SRS。
