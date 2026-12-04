@@ -1,0 +1,66 @@
+name: Sync broker and bank rules
+
+on:
+  schedule:
+    - cron: '41 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: upstream-sync-keep-files
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'chitanda233/meta-rules-dat' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: master
+      - name: Import broker and bank data
+        shell: bash
+        env:
+          SING_BOX_VERSION: '1.14.6'
+          SING_BOX_SHA256: '273e16c1c7881bee94d71e2e38f5bbb5e14971995fd8dd4e145394bf6d23311b'
+        run: |
+          set -euo pipefail
+          work_dir=$(mktemp -d "$RUNNER_TEMP/broker-rules.XXXXXX")
+          source_sha=$(git ls-remote --exit-code https://github.com/forecho/broker-rules.git refs/heads/main | cut -f1)
+          [[ "$source_sha" =~ ^[0-9a-f]{40}$ ]]
+          echo "Reading forecho/broker-rules@$source_sha"
+          source_url="https://raw.githubusercontent.com/forecho/broker-rules/$source_sha"
+          for file in Broker.list Bank.list LICENSE; do
+            curl --fail --silent --show-error --location --retry 3 --connect-timeout 10 --max-time 60 \
+              --output "$work_dir/$file" "$source_url/$file"
+          done
+          if ! git show HEAD:my-rules/LICENSE.forecho-broker-rules | cmp -s - "$work_dir/LICENSE"; then
+            echo '::error::The upstream license changed. Review it before updating the published lists.'
+            exit 1
+          fi
+
+          python3 .github/scripts/convert-broker-rules.py "$work_dir"
+          archive="sing-box-$SING_BOX_VERSION-linux-amd64.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 --connect-timeout 10 --max-time 90 \
+            --output "$work_dir/$archive" "https://github.com/SagerNet/sing-box/releases/download/v$SING_BOX_VERSION/$archive"
+          printf '%s  %s\n' "$SING_BOX_SHA256" "$work_dir/$archive" | sha256sum --check
+          tar -xzf "$work_dir/$archive" -C "$work_dir"
+          sing_box="$work_dir/sing-box-$SING_BOX_VERSION-linux-amd64/sing-box"
+          for name in broker bank; do
+            "$sing_box" rule-set compile --output "$work_dir/$name.srs" "$work_dir/$name.json"
+          done
+
+          install -m 0644 "$work_dir"/{bank,broker}.{json,srs} my-rules/
+          git add -- my-rules/{bank,broker}.{json,srs}
+          if git diff --cached --quiet; then
+            echo 'Broker and bank rule files are current.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Sync broker and bank rules' -m "Source: forecho/broker-rules@$source_sha"
+          git push origin HEAD:refs/heads/master
