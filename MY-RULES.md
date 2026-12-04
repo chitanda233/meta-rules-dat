@@ -10,10 +10,16 @@
 - [代理规则 SRS（二进制）](my-rules/myself-proxy.srs)
 - [富途规则 JSON](my-rules/futu.json)
 - [富途规则 SRS（二进制）](my-rules/futu.srs)
+- [券商规则 JSON](my-rules/broker.json)
+- [券商规则 SRS（二进制）](my-rules/broker.srs)
+- [银行规则 JSON](my-rules/bank.json)
+- [银行规则 SRS（二进制）](my-rules/bank.srs)
 
 ## 维护说明
 
 `my-rules/` 是自定义规则的唯一维护入口。`sing` 分支已停止维护，请将旧订阅地址迁移至 `master/my-rules/` 下的对应文件。修改 JSON 后，使用 `sing-box rule-set compile` 重新生成对应 SRS，确保两种格式一致。
+
+券商与银行清单各自独立，来源和许可见 [my-rules 说明](my-rules/README.md#券商与银行清单)。
 
 富途规则合并了上游的 Futu 域名集和 Karing「富途」分组中新增的 `futu.com` 与 IP 网段。[上游规则快照](https://github.com/MetaCubeX/meta-rules-dat/blob/12f5451acf88c4b7e49ec0cca0b20f9cde36bfa7/geo/geosite/futu.json)
 

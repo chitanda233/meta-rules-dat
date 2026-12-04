@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain_suffix": [
+        "elebank.com",
+        "appsflyersdk.com",
+        "hsbc.com.hk",
+        "tealiumiq.com",
+        "online-metrix.net",
+        "cloud1.vv1865.com",
+        "liveperson.net",
+        "lpsnmedia.net",
+        "wise.com",
+        "za.group",
+        "zainvest.group",
+        "zajourney.com",
+        "crashlytics.com"
+      ]
+    },
+    {
+      "domain": [
+        "cdnbc.wup.hsbc.com.hk",
+        "hsbc.edge.sdk.awswaf.com",
+        "c-hsbc.lytics.io",
+        "mobile.eum-appdynamics.com",
+        "tags.tiqcdn.com",
+        "cdn.optimizely.com",
+        "log-58144bf0.we-stats.com",
+        "api.mixpanel.com",
+        "app-measurement.com"
+      ]
+    }
+  ]
+}

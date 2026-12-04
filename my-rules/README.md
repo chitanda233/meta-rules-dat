@@ -7,5 +7,13 @@
 | 强制直连 | [myself-direct.json](myself-direct.json) | [myself-direct.srs](myself-direct.srs) |
 | 代理 | [myself-proxy.json](myself-proxy.json) | [myself-proxy.srs](myself-proxy.srs) |
 | 富途 | [futu.json](futu.json) | [futu.srs](futu.srs) |
+| 券商 | [broker.json](broker.json) | [broker.srs](broker.srs) |
+| 银行 | [bank.json](bank.json) | [bank.srs](bank.srs) |
 
 本目录是自定义规则的唯一维护入口。`sing` 分支已停止维护，请使用本目录中的 JSON 或 SRS 订阅地址。修改 JSON 后需重新编译对应 SRS。
+
+## 券商与银行清单
+
+2026-12-04 将 `forecho/broker-rules` 的 [Broker.list](https://github.com/forecho/broker-rules/blob/88f05d3e0141fbadc47663ccdd7a1efe67c0d83a/Broker.list) 和 [Bank.list](https://github.com/forecho/broker-rules/blob/88f05d3e0141fbadc47663ccdd7a1efe67c0d83a/Bank.list) 转为 sing-box v2 格式，保留精确域名、域名后缀及 IP 网段。
+
+`broker` 与 `bank` 的 JSON 源文件及 SRS 按 [AGPL-3.0](LICENSE.forecho-broker-rules) 发布。上游注明券商清单最初来自 [Arthur-vx/broker-rules](https://github.com/Arthur-vx/broker-rules)，银行清单最初来自 [yeahwu/Rules-For-Quantumult-X](https://github.com/yeahwu/Rules-For-Quantumult-X/blob/368e8a6124f82d52f44df721b985f2f2e06fd0c3/Rules/Services/Bank.list)，相关 [MIT 许可](LICENSE.yeahwu-bank) 随附。
