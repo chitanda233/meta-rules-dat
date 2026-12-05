@@ -14,6 +14,8 @@
 - [券商规则 SRS（二进制）](my-rules/broker.srs)
 - [银行规则 JSON](my-rules/bank.json)
 - [银行规则 SRS（二进制）](my-rules/bank.srs)
+- [苹果服务规则 JSON](my-rules/apple.json)
+- [苹果服务规则 SRS（二进制）](my-rules/apple.srs)
 
 ## 维护说明
 
