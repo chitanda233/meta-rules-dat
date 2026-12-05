@@ -1,8 +1,7 @@
-+.jetbrains.com.cn
-+.cdn.jetbrains.com
 crashlyticsreports-pa.googleapis.com
 firebase-settings.crashlytics.com
 update.crashlytics.com
+cdn.ampproject.org
 +.microsoftreactor.cn
 +.microsoftreactor.com.cn
 +.reactorms.com.cn
@@ -22,4 +21,5 @@ cdn-cn4.apple-mapkit.com
 +.researchkit.com.cn
 +.swiftui.cn
 +.swiftui.com.cn
-cdn.ampproject.org
++.jetbrains.com.cn
++.cdn.jetbrains.com
