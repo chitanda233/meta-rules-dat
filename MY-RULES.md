@@ -16,6 +16,8 @@
 - [银行规则 SRS（二进制）](my-rules/bank.srs)
 - [苹果服务规则 JSON](my-rules/apple.json)
 - [苹果服务规则 SRS（二进制）](my-rules/apple.srs)
+- [PayPal 规则 JSON](my-rules/paypal.json)
+- [PayPal 规则 SRS（二进制）](my-rules/paypal.srs)
 
 ## 维护说明
 

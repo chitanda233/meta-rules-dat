@@ -10,6 +10,7 @@
 | 券商 | [broker.json](broker.json) | [broker.srs](broker.srs) |
 | 银行 | [bank.json](bank.json) | [bank.srs](bank.srs) |
 | 苹果服务 | [apple.json](apple.json) | [apple.srs](apple.srs) |
+| PayPal | [paypal.json](paypal.json) | [paypal.srs](paypal.srs) |
 
 本目录是自定义规则的唯一维护入口。`sing` 分支已停止维护，请使用本目录中的 JSON 或 SRS 订阅地址。修改 JSON 后需重新编译对应 SRS。
 
@@ -26,3 +27,9 @@
 2026-12-06 导入 QuixoticHeart/rule-set 的 sing-box v2 苹果规则快照，保留上游的域名匹配条件和 IP 网段。 [上游快照](https://github.com/QuixoticHeart/rule-set/blob/389796bb041022024b0cb51a8136f748cd217f6d/singbox/version2/apple.json)
 
 `apple.json` 与 `apple.srs` 随附上游 GPL-3.0 许可证。 [许可证](LICENSE.QuixoticHeart-rule-set)
+
+## PayPal
+
+2026-12-09 导入 MetaCubeX 的 sing-box v2 PayPal 完整规则快照，包含 `paypal.com`、`paypalobjects.com`、`paypal.me` 和 `paypal.com.cn`。 [导入来源](https://github.com/chitanda233/meta-rules-dat/blob/37e28ee096208e660339014d355fa5c2e8212f19/geo/geosite/paypal.json)
+
+上游域名清单来自 v2fly/domain-list-community，随附 MIT 许可证。 [上游域名清单](https://github.com/v2fly/domain-list-community/blob/master/data/paypal) · [许可证](LICENSE.v2fly-domain-list-community)
