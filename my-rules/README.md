@@ -33,3 +33,12 @@
 2026-12-09 导入 MetaCubeX 的 sing-box v2 PayPal 完整规则快照，包含 `paypal.com`、`paypalobjects.com`、`paypal.me` 和 `paypal.com.cn`。 [导入来源](https://github.com/chitanda233/meta-rules-dat/blob/37e28ee096208e660339014d355fa5c2e8212f19/geo/geosite/paypal.json)
 
 上游域名清单来自 v2fly/domain-list-community，随附 MIT 许可证。 [上游域名清单](https://github.com/v2fly/domain-list-community/blob/master/data/paypal) · [许可证](LICENSE.v2fly-domain-list-community)
+
+## 苹果服务与 PayPal 自动同步
+
+GitHub Actions 每天北京时间 12:07 计划检查两份规则的上游，也可以手动运行。 [Sync Apple and PayPal rules](../.github/workflows/sync-apple-paypal-rules.yml)
+
+- 苹果服务跟踪 `QuixoticHeart/rule-set` 的 `ruleset` 分支。 [sing-box v2 发布目录](https://github.com/QuixoticHeart/rule-set/tree/ruleset/singbox/version2)
+- PayPal 跟踪 `MetaCubeX/meta-rules-dat` 的 `sing` 分支。 [PayPal 规则来源](https://github.com/MetaCubeX/meta-rules-dat/blob/sing/geo/geosite/paypal.json)
+
+每份规则独立同步。来自同一上游提交的 JSON 和 SRS 均通过校验后，有变化才会成对更新，更新提交会记录上游版本。
