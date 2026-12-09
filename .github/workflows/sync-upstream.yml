@@ -1,8 +1,8 @@
-name: Sync upstream (keep deleted files)
+name: Sync rules from upstream
 
 on:
   schedule:
-    - cron: '23 2 * * *'
+    - cron: '7 4 * * *'
   workflow_dispatch:
 
 permissions:
@@ -13,7 +13,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  sync:
+  sync-fork:
+    name: Sync MetaCubeX (${{ matrix.branch }})
     if: github.repository == 'chitanda233/meta-rules-dat'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -63,3 +64,130 @@ jobs:
           git commit -m "Sync upstream $SYNC_BRANCH at $upstream_sha (keep deleted files)"
           # Only push to this fork. Never force-push or write to upstream.
           git push origin "HEAD:refs/heads/$SYNC_BRANCH"
+
+  sync-broker-bank:
+    name: Sync broker and bank
+    needs: sync-fork
+    if: ${{ !cancelled() && github.repository == 'chitanda233/meta-rules-dat' && github.ref == 'refs/heads/master' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: master
+      - name: Import broker and bank data
+        shell: bash
+        env:
+          SING_BOX_VERSION: '1.14.6'
+          SING_BOX_SHA256: '273e16c1c7881bee94d71e2e38f5bbb5e14971995fd8dd4e145394bf6d23311b'
+        run: |
+          set -euo pipefail
+          work_dir=$(mktemp -d "$RUNNER_TEMP/broker-rules.XXXXXX")
+          source_sha=$(git ls-remote --exit-code https://github.com/forecho/broker-rules.git refs/heads/main | cut -f1)
+          [[ "$source_sha" =~ ^[0-9a-f]{40}$ ]]
+          echo "Reading forecho/broker-rules@$source_sha"
+          source_url="https://raw.githubusercontent.com/forecho/broker-rules/$source_sha"
+          for file in Broker.list Bank.list LICENSE; do
+            curl --fail --silent --show-error --location --retry 3 --connect-timeout 10 --max-time 60 \
+              --output "$work_dir/$file" "$source_url/$file"
+          done
+          if ! git show HEAD:my-rules/LICENSE.forecho-broker-rules | cmp -s - "$work_dir/LICENSE"; then
+            echo '::error::The upstream license changed. Review it before updating the published lists.'
+            exit 1
+          fi
+
+          python3 .github/scripts/convert-broker-rules.py "$work_dir"
+          archive="sing-box-$SING_BOX_VERSION-linux-amd64.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 --connect-timeout 10 --max-time 90 \
+            --output "$work_dir/$archive" "https://github.com/SagerNet/sing-box/releases/download/v$SING_BOX_VERSION/$archive"
+          printf '%s  %s\n' "$SING_BOX_SHA256" "$work_dir/$archive" | sha256sum --check
+          tar -xzf "$work_dir/$archive" -C "$work_dir"
+          sing_box="$work_dir/sing-box-$SING_BOX_VERSION-linux-amd64/sing-box"
+          for name in broker bank; do
+            "$sing_box" rule-set compile --output "$work_dir/$name.srs" "$work_dir/$name.json"
+          done
+
+          install -m 0644 "$work_dir"/{bank,broker}.{json,srs} my-rules/
+          git add -- my-rules/{bank,broker}.{json,srs}
+          if git diff --cached --quiet; then
+            echo 'Broker and bank rule files are current.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Sync broker and bank rules' -m "Source: forecho/broker-rules@$source_sha"
+          git push origin HEAD:refs/heads/master
+
+  sync-apple-paypal:
+    needs: sync-broker-bank
+    name: Sync ${{ matrix.rule }}
+    if: ${{ !cancelled() && github.repository == 'chitanda233/meta-rules-dat' && github.ref == 'refs/heads/master' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - rule: apple
+            upstream: QuixoticHeart/rule-set
+            branch: ruleset
+            directory: singbox/version2
+          - rule: paypal
+            upstream: MetaCubeX/meta-rules-dat
+            branch: sing
+            directory: geo/geosite
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: master
+      - name: Import upstream rule
+        shell: bash
+        env:
+          RULE_NAME: ${{ matrix.rule }}
+          UPSTREAM_REPO: ${{ matrix.upstream }}
+          UPSTREAM_BRANCH: ${{ matrix.branch }}
+          UPSTREAM_DIRECTORY: ${{ matrix.directory }}
+        run: |
+          set -euo pipefail
+          work_dir=$(mktemp -d "$RUNNER_TEMP/$RULE_NAME.XXXXXX")
+          upstream_sha=$(git ls-remote --exit-code "https://github.com/$UPSTREAM_REPO.git" "refs/heads/$UPSTREAM_BRANCH" | cut -f1)
+          [[ "$upstream_sha" =~ ^[0-9a-f]{40}$ ]]
+          echo "Reading $UPSTREAM_REPO@$upstream_sha"
+          source_url="https://raw.githubusercontent.com/$UPSTREAM_REPO/$upstream_sha/$UPSTREAM_DIRECTORY"
+          for extension in json srs; do
+            curl --fail --silent --show-error --location --retry 3 --connect-timeout 10 --max-time 60 \
+              --output "$work_dir/$RULE_NAME.$extension" "$source_url/$RULE_NAME.$extension"
+          done
+
+          python3 - "$work_dir" "$RULE_NAME" <<'PY'
+          import json
+          from pathlib import Path
+          import sys
+          import zlib
+
+          directory = Path(sys.argv[1])
+          name = sys.argv[2]
+          source = json.loads((directory / f"{name}.json").read_bytes())
+          version = source["version"]
+          rules = source["rules"]
+          if type(version) is not int or version < 1 or not isinstance(rules, list) or not rules:
+              raise SystemExit(f"Invalid sing-box source rule set for {name}")
+
+          compiled = (directory / f"{name}.srs").read_bytes()
+          if len(compiled) < 5 or compiled[:3] != b"SRS" or compiled[3] != version or not zlib.decompress(compiled[4:]):
+              raise SystemExit(f"Invalid sing-box binary or version mismatch for {name}")
+          PY
+
+          install -m 0644 "$work_dir/$RULE_NAME.json" "$work_dir/$RULE_NAME.srs" my-rules/
+          git add -- "my-rules/$RULE_NAME.json" "my-rules/$RULE_NAME.srs"
+          if git diff --cached --quiet; then
+            echo "$RULE_NAME rule files are current."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Sync $RULE_NAME rule" -m "Source: $UPSTREAM_REPO@$upstream_sha"
+          git push origin HEAD:refs/heads/master
