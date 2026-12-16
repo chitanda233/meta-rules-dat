@@ -75,6 +75,20 @@ payload:
     - +.iamakamai.net
     - +.soasta-dswb.com
     - +.srtcdn.net
+    - +.imgix.com
+    - +.imgix.net
+    - +.esm.run
+    - +.jsdelivr.com
+    - +.jsdelivr.net
+    - +.delvenetworks.com
+    - +.limelight.com
+    - +.lldns.net
+    - +.llnw-trials.com
+    - +.llnw.com
+    - +.llnw.net
+    - +.llnwd.net
+    - +.llnwi.net
+    - +.quantil.com
     - +.cdn77.com
     - +.cdn77.org
     - +.argotunnel.com
@@ -141,20 +155,6 @@ payload:
     - +.fastlydns.net
     - +.fastlylabs.com
     - +.fastlylb.net
-    - +.imgix.com
-    - +.imgix.net
-    - +.esm.run
-    - +.jsdelivr.com
-    - +.jsdelivr.net
-    - +.delvenetworks.com
-    - +.limelight.com
-    - +.lldns.net
-    - +.llnw-trials.com
-    - +.llnw.com
-    - +.llnw.net
-    - +.llnwd.net
-    - +.llnwi.net
-    - +.quantil.com
     - +.pagecdn.com
     - +.pagecdn.io
     - +.stackpath.com
